@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sai Chaitanya — Builder in Progress</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --bg-elevated: #111111;
+            --bg-card: #161616;
+            --text: #e8e8e8;
+            --text-dim: #888888;
+            --text-muted: #555555;
+            --accent: #ff3b30;
+            --accent-glow: rgba(255, 59, 48, 0.15);
+            --border: #222222;
+            --border-hover: #333333;
+            --success: #34c759;
+            --warning: #ff9500;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        ::selection { background: var(--accent); color: white; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 3px; }
+
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.3s;
+        }
+        nav.scrolled { border-color: var(--border); }
+        .nav-logo { font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; }
+        .nav-logo span { color: var(--accent); }
+        .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+        .nav-links a {
+            color: var(--text-dim); text-decoration: none; font-size: 0.85rem;
+            font-weight: 500; letter-spacing: 0.02em; transition: color 0.2s; position: relative;
+        }
+        .nav-links a:hover { color: var(--text); }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px;
+            background: var(--accent); transition: width 0.3s;
+        }
+        .nav-links a:hover::after { width: 100%; }
+
+        .hero {
+            min-height: 100vh;
+            display: flex; flex-direction: column; justify-content: center;
+            padding: 0 3rem; position: relative; overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background:
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(255, 59, 48, 0.08), transparent),
+                radial-gradient(ellipse 60% 40% at 80% 80%, rgba(255, 59, 48, 0.03), transparent);
+            pointer-events: none;
+        }
+        .hero-content { max-width: 900px; position: relative; z-index: 1; }
+        .hero-label {
+            font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;
+            color: var(--accent); text-transform: uppercase; letter-spacing: 0.15em;
+            margin-bottom: 2rem; opacity: 0; animation: fadeUp 0.8s ease forwards;
+        }
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 800;
+            line-height: 1.05; letter-spacing: -0.03em; margin-bottom: 1.5rem;
+            opacity: 0; animation: fadeUp 0.8s ease 0.1s forwards;
+        }
+        .hero h1 .highlight { color: var(--accent); position: relative; }
+        .hero-subtitle {
+            font-size: clamp(1.1rem, 2.5vw, 1.4rem); color: var(--text-dim);
+            font-weight: 400; line-height: 1.5; max-width: 650px; margin-bottom: 3rem;
+            opacity: 0; animation: fadeUp 0.8s ease 0.2s forwards;
+        }
+        .hero-cta {
+            display: flex; gap: 1rem; flex-wrap: wrap;
+            opacity: 0; animation: fadeUp 0.8s ease 0.3s forwards;
+        }
+        .btn {
+            padding: 0.9rem 2rem; border-radius: 8px; font-size: 0.9rem;
+            font-weight: 600; text-decoration: none; transition: all 0.3s;
+            cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 0.5rem;
+        }
+        .btn-primary {
+            background: var(--accent); color: white;
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(255, 59, 48, 0.25);
+        }
+        .btn-secondary {
+            background: transparent; color: var(--text); border: 1px solid var(--border);
+        }
+        .btn-secondary:hover { border-color: var(--text-dim); background: var(--bg-elevated); }
+
+        .who-i-am {
+            padding: 8rem 3rem;
+            max-width: 800px; margin: 0 auto;
+        }
+        .section-label {
+            font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+            color: var(--accent); text-transform: uppercase; letter-spacing: 0.2em;
+            margin-bottom: 1.5rem;
+        }
+        .who-i-am h2 {
+            font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 700;
+            line-height: 1.2; margin-bottom: 2rem; letter-spacing: -0.02em;
+        }
+        .who-i-am-text {
+            font-size: 1.15rem; color: var(--text-dim); line-height: 1.8;
+        }
+        .who-i-am-text p { margin-bottom: 1.5rem; }
+
+        .questions {
+            padding: 6rem 3rem;
+            background: var(--bg-elevated); position: relative; overflow: hidden;
+        }
+        .questions::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 59, 48, 0.05), transparent);
+            pointer-events: none;
+        }
+        .questions-content { max-width: 800px; margin: 0 auto; position: relative; z-index: 1; }
+        .questions h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 700; margin-bottom: 2rem; }
+        .questions-list {
+            list-style: none; margin-top: 2rem;
+        }
+        .questions-list li {
+            padding: 1.2rem 0;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-dim);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        .questions-list li::before {
+            content: '?';
+            color: var(--accent);
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.2rem;
+            min-width: 24px;
+        }
+        .questions-list li:last-child { border-bottom: none; }
+        .questions-closing {
+            margin-top: 2rem;
+            font-size: 1.1rem;
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .projects { padding: 4rem 3rem 8rem; }
+        .projects-header { max-width: 1200px; margin: 0 auto 4rem; }
+        .projects-header h2 {
+            font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 700; margin-bottom: 1rem;
+        }
+        .projects-header p { color: var(--text-dim); font-size: 1.1rem; max-width: 600px; }
+
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem; max-width: 1200px; margin: 0 auto;
+        }
+
+        .project-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 16px; padding: 2rem; cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative; overflow: hidden;
+        }
+        .project-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0;
+            height: 3px; background: var(--accent); transform: scaleX(0);
+            transition: transform 0.4s;
+        }
+        .project-card:hover {
+            border-color: var(--border-hover); transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        .project-card:hover::before { transform: scaleX(1); }
+        .project-card.active {
+            border-color: var(--accent);
+            box-shadow: 0 0 40px var(--accent-glow);
+        }
+        .project-card.active::before { transform: scaleX(1); }
+
+        .project-status {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+            text-transform: uppercase; letter-spacing: 0.1em;
+            padding: 0.3rem 0.8rem; border-radius: 20px; margin-bottom: 1rem;
+        }
+        .status-built { background: rgba(52, 199, 89, 0.1); color: var(--success); }
+        .status-concept { background: rgba(255, 149, 0, 0.1); color: var(--warning); }
+
+        .project-card h3 { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.5rem; letter-spacing: -0.01em; }
+        .project-tagline { color: var(--text-dim); font-size: 0.95rem; margin-bottom: 1rem; line-height: 1.5; }
+        .project-meta { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+        .project-meta span {
+            font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+            color: var(--text-muted); background: var(--bg-elevated);
+            padding: 0.25rem 0.6rem; border-radius: 4px;
+        }
+
+        .project-details {
+            max-height: 0; overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s;
+            opacity: 0;
+        }
+        .project-card.active .project-details { max-height: 900px; opacity: 1; }
+        .project-details-inner {
+            padding-top: 1.5rem; border-top: 1px solid var(--border); margin-top: 1rem;
+        }
+        .project-details p { color: var(--text-dim); font-size: 0.95rem; line-height: 1.7; margin-bottom: 1rem; }
+        .project-details .insight {
+            background: var(--bg-elevated); padding: 1rem 1.2rem;
+            border-radius: 8px; border-left: 3px solid var(--accent);
+            margin: 1rem 0; font-size: 0.9rem; color: var(--text);
+        }
+
+        .lessons {
+            padding: 6rem 3rem;
+            background: var(--bg-elevated); position: relative; overflow: hidden;
+        }
+        .lessons::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 59, 48, 0.05), transparent);
+            pointer-events: none;
+        }
+        .lessons-content { max-width: 800px; margin: 0 auto; position: relative; z-index: 1; }
+        .lessons h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 700; margin-bottom: 1rem; }
+        .lessons-intro {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+            margin-bottom: 2.5rem;
+            line-height: 1.7;
+        }
+        .lessons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+        .lesson-item {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 12px; padding: 1.8rem; transition: all 0.3s;
+        }
+        .lesson-item:hover { border-color: var(--accent); transform: translateY(-2px); }
+        .lesson-item h4 { font-size: 0.9rem; color: var(--accent); margin-bottom: 0.8rem; font-weight: 600; }
+        .lesson-item p { color: var(--text-dim); font-size: 0.9rem; line-height: 1.7; }
+
+        .looking-for {
+            padding: 6rem 3rem;
+            max-width: 800px; margin: 0 auto; text-align: center;
+        }
+        .looking-for h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 700; margin-bottom: 2rem; }
+        .looking-for p { color: var(--text-dim); font-size: 1.15rem; line-height: 1.8; margin-bottom: 1.5rem; }
+        .looking-for-list {
+            text-align: left; max-width: 500px; margin: 2rem auto;
+            list-style: none;
+        }
+        .looking-for-list li {
+            padding: 0.8rem 0; border-bottom: 1px solid var(--border);
+            color: var(--text-dim); font-size: 1rem;
+            display: flex; align-items: center; gap: 0.8rem;
+        }
+        .looking-for-list li::before {
+            content: '→'; color: var(--accent); font-weight: 600; font-family: 'JetBrains Mono', monospace;
+        }
+
+        .contact {
+            padding: 8rem 3rem; text-align: center; position: relative;
+        }
+        .contact-bg {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(ellipse 60% 40% at 50% 50%, rgba(255, 59, 48, 0.06), transparent);
+            pointer-events: none;
+        }
+        .contact h2 {
+            font-size: clamp(2rem, 5vw, 3rem); font-weight: 800;
+            margin-bottom: 1.5rem; letter-spacing: -0.02em;
+        }
+        .contact p { color: var(--text-dim); font-size: 1.2rem; max-width: 500px; margin: 0 auto 2rem; }
+        .contact-email {
+            font-family: 'JetBrains Mono', monospace; font-size: 1.1rem;
+            color: var(--accent); text-decoration: none;
+            border-bottom: 1px solid transparent; transition: border-color 0.3s;
+        }
+        .contact-email:hover { border-color: var(--accent); }
+
+        .closing {
+            padding: 4rem 3rem 6rem;
+            max-width: 700px; margin: 0 auto;
+            text-align: center;
+            border-top: 1px solid var(--border);
+        }
+        .closing p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            line-height: 1.8;
+            font-style: italic;
+        }
+
+        footer {
+            padding: 2rem 3rem; text-align: center;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted); font-size: 0.8rem;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            opacity: 0; transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 768px) {
+            nav { padding: 1rem 1.5rem; }
+            .nav-links { display: none; }
+            .hero, .who-i-am, .questions, .projects, .lessons, .looking-for, .contact, .closing {
+                padding-left: 1.5rem; padding-right: 1.5rem;
+            }
+            .project-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav id="navbar">
+        <div class="nav-logo">Sai<span>.</span></div>
+        <ul class="nav-links">
+            <li><a href="#who-i-am">Story</a></li>
+            <li><a href="#questions">Questions</a></li>
+            <li><a href="#projects">Work</a></li>
+            <li><a href="#lessons">Lessons</a></li>
+            <li><a href="#looking-for">Looking For</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <div class="hero-label">Computer Science Graduate • Builder in Progress • Aspiring Founder</div>
+            <h1>I'm obsessed with problems<br>that refuse to leave my <span class="highlight">head</span>.</h1>
+            <p class="hero-subtitle">
+                I spent college obsessing over problems, building one MVP, and designing many product concepts.
+                Most ideas stayed as ideas. One became code. All of them changed the way I think.
+            </p>
+            <div class="hero-cta">
+                <a href="#projects" class="btn btn-primary">See What I Explored →</a>
+                <a href="#contact" class="btn btn-secondary">Get in Touch</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="who-i-am" id="who-i-am">
+        <div class="section-label">Who I Am</div>
+        <h2>I grew up believing technology could change lives.</h2>
+        <div class="who-i-am-text">
+            <p>
+                Not because I loved code. Because I loved solving problems.
+            </p>
+            <p>
+                Today I spend most of my free time reading, brainstorming, sketching products,
+                learning new technologies, and asking questions that probably annoy the people around me.
+            </p>
+            <p>
+                Sometimes I'd spend days researching a problem before writing a single line of code.
+                Not because anyone asked me to — but because I genuinely wanted to understand how the system worked.
+            </p>
+            <p>
+                I'm still early in my journey. But I know this is what I want to spend my life doing.
+            </p>
+        </div>
+    </section>
+
+    <section class="questions" id="questions">
+        <div class="questions-content">
+            <div class="section-label">What Drives Me</div>
+            <h2>Questions I Can't Stop Thinking About</h2>
+            <ul class="questions-list">
+                <li>Why is money designed for individuals when life is collaborative?</li>
+                <li>Why do safety apps only work after something goes wrong?</li>
+                <li>Why don't cricket games simulate actual cricket?</li>
+                <li>Why is cybersecurity still inaccessible to millions of Indians?</li>
+            </ul>
+            <p class="questions-closing">I don't have all the answers. That's why I keep building.</p>
+        </div>
+    </section>
+
+    <section class="projects" id="projects">
+        <div class="projects-header">
+            <div class="section-label">Selected Work</div>
+            <h2>Problems I've Explored</h2>
+            <p>Not all of them became products. All of them shaped how I think.</p>
+        </div>
+
+        <div class="project-grid">
+            <!-- Fync -->
+            <div class="project-card" onclick="toggleCard(this)">
+                <div class="project-status status-built">● Built to MVP</div>
+                <h3>Fync</h3>
+                <div class="project-tagline">A collaborative finance concept — because money should be shared, not just split.</div>
+                <div class="project-meta">
+                    <span>Supabase</span>
+                    <span>React</span>
+                    <span>RBI Research</span>
+                    <span>Digital Rupee</span>
+                </div>
+                <div class="project-details">
+                    <div class="project-details-inner">
+                        <p>
+                            Fync started with one question: <em>What if money itself could be shared instead of being split later?</em>
+                        </p>
+                        <p>
+                            I built a full-stack MVP with shared wallets, role-based access, transaction history,
+                            and wallet analytics. I spent weeks reading RBI regulations, exploring digital rupee integration,
+                            and trying to understand why people trust some apps with their money and not others.
+                        </p>
+                        <p>
+                            It reached MVP, but I realized that building an MVP is only the beginning.
+                            Understanding users is the harder part. I hadn't talked to enough people.
+                            I hadn't validated the problem deeply enough.
+                        </p>
+                        <div class="insight">
+                            <strong>What it taught me:</strong> Building an MVP is only the beginning. Understanding users is the harder part.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kavach AI -->
+            <div class="project-card" onclick="toggleCard(this)">
+                <div class="project-status status-concept">● Research & Concept</div>
+                <h3>Kavach AI</h3>
+                <div class="project-tagline">A digital safety concept for India — inspired by a personal experience.</div>
+                <div class="project-meta">
+                    <span>Flutter</span>
+                    <span>Product Research</span>
+                    <span>Vernacular UX</span>
+                    <span>Scam Detection</span>
+                </div>
+                <div class="project-details">
+                    <div class="project-details-inner">
+                        <p>
+                            My own family nearly fell for a fake loan app. That fear became a question:
+                            what if there was something on their phone that could warn them before they installed it?
+                        </p>
+                        <p>
+                            I researched the scale of the problem — RBI reports, cybercrime data, BBC investigations.
+                            I designed a concept for real-time fake loan app detection, permission warnings in vernacular languages,
+                            phishing link scanning, and one-tap cybercrime reporting. I mapped out the tech stack,
+                            the detection methods, the community intelligence layer.
+                        </p>
+                        <p>
+                            It remains a concept — but the research changed how I think about building for India.
+                            I realized many people around me couldn't understand the security advice
+                            that most apps assume users already know.
+                        </p>
+                        <div class="insight">
+                            <strong>What it taught me:</strong> The best ideas come from real experiences. Not from trend reports.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SafeRide Guardian -->
+            <div class="project-card" onclick="toggleCard(this)">
+                <div class="project-status status-concept">● Product Exploration</div>
+                <h3>SafeRide Guardian</h3>
+                <div class="project-tagline">A women's safety concept — because she shouldn't have to be the one responsible for her own rescue.</div>
+                <div class="project-meta">
+                    <span>Product Design</span>
+                    <span>Auto-Escalation</span>
+                    <span>Safety Systems</span>
+                    <span>Rapido Research</span>
+                </div>
+                <div class="project-details">
+                    <div class="project-details-inner">
+                        <p>
+                            A close friend moved to Bengaluru for work. She took bike taxis every day.
+                            I couldn't sleep thinking about her commute — not because I didn't trust her,
+                            but because I didn't trust the gap between "something goes wrong" and "anyone finds out."
+                        </p>
+                        <p>
+                            I designed a concept for a safety companion that acts when the rider can't.
+                            Auto ride detection. Live GPS. Check-in pings. If she doesn't respond,
+                            the app escalates: auto-call → alert guardians → Red Alert to police with bike number and location.
+                        </p>
+                        <p>
+                            Every existing safety feature depends on her being conscious and able to act.
+                            This one doesn't. That's the entire point.
+                        </p>
+                        <div class="insight">
+                            <strong>What it taught me:</strong> The best safety feature is the one that works when the user can't act.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project STUMP -->
+            <div class="project-card" onclick="toggleCard(this)">
+                <div class="project-status status-concept">● Game Design Exploration</div>
+                <h3>Project STUMP</h3>
+                <div class="project-tagline">A cricket simulation concept where physics decides the ball and every match tells its own story.</div>
+                <div class="project-meta">
+                    <span>Physics Engine</span>
+                    <span>AI Behavior</span>
+                    <span>Simulation Design</span>
+                    <span>Systems Thinking</span>
+                </div>
+                <div class="project-details">
+                    <div class="project-details-inner">
+                        <p>
+                            Cricket games are broken. You press "six" and watch a scripted animation.
+                            There's no tension, no uncertainty, no story. I wanted to build something where
+                            physics decides the ball, players think for themselves, and every match creates its own narrative.
+                        </p>
+                        <p>
+                            I designed the systems: ball physics with seam position, spin, air density, pitch wear.
+                            A living pitch that changes day by day. A ball that ages — shiny and swinging early,
+                            rough and reversing late. AI bowlers that notice patterns and set traps over multiple overs.
+                        </p>
+                        <p>
+                            It's a design exploration — a way of thinking about systems, emergence, and player agency.
+                            It taught me that simulation fidelity matters more than spectacle.
+                            That the best drama comes from the game itself, not from scripts.
+                        </p>
+                        <div class="insight">
+                            <strong>What it taught me:</strong> Systems thinking applies everywhere. The best designs emerge from understanding the underlying rules.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="lessons" id="lessons">
+        <div class="lessons-content">
+            <div class="section-label">What I've Learned So Far</div>
+            <h2>Lessons From Trying</h2>
+            <p class="lessons-intro">
+                I'm still early in my journey. These aren't universal truths. They're things I've learned while trying to build.
+            </p>
+            <div class="lessons-grid">
+                <div class="lesson-item">
+                    <h4>01. Ideas are easy. Execution is hard.</h4>
+                    <p>Coming up with ideas is exciting. Turning one into something people actually use is much harder. Fync taught me that building an MVP is only the beginning.</p>
+                </div>
+                <div class="lesson-item">
+                    <h4>02. Every problem deserves research before code.</h4>
+                    <p>Before writing software, I found myself reading regulations, studying existing products, and trying to understand why the problem existed in the first place. Good products begin with understanding.</p>
+                </div>
+                <div class="lesson-item">
+                    <h4>03. The best ideas come from real experiences.</h4>
+                    <p>Whether it was shared expenses, fake loan apps, or a friend's safety during bike rides, the ideas I cared about most started from people around me — not from trend reports.</p>
+                </div>
+                <div class="lesson-item">
+                    <h4>04. Building alone has limits.</h4>
+                    <p>Building solo taught me independence. It also made me realize how much faster I learn when I'm surrounded by experienced builders who challenge my thinking.</p>
+                </div>
+                <div class="lesson-item">
+                    <h4>05. Curiosity compounds.</h4>
+                    <p>Every problem I explored made the next idea better. Even when I didn't build the product, I learned something that changed how I think.</p>
+                </div>
+                <div class="lesson-item">
+                    <h4>06. I'm still learning.</h4>
+                    <p>The biggest lesson so far is how much I still don't know. That's exactly why I'm excited to work with people who have already built what I'm still trying to learn.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="looking-for" id="looking-for">
+        <div class="section-label">What I'm Looking For</div>
+        <h2>I'm looking for people who love building as much as I do.</h2>
+        <p>
+            People who challenge ideas. People who care more about solving problems than collecting titles.
+            People who aren't afraid to say "I don't know yet."
+        </p>
+        <ul class="looking-for-list">
+            <li>A team that values curiosity over credentials</li>
+            <li>Problems that matter for real people in India</li>
+            <li>People who push me to become a better founder and engineer</li>
+            <li>The kind of work that keeps you awake at night — in a good way</li>
+        </ul>
+        <p style="margin-top: 2rem;">
+            I want to spend the next few years surrounded by people who believe that persistence matters more than getting it right on the first attempt.
+        </p>
+    </section>
+
+    <section class="contact" id="contact">
+        <div class="contact-bg"></div>
+        <div class="section-label">Let's Talk</div>
+        <h2>I'm looking for people who love building<br>as much as I do.</h2>
+        <p>
+            If you think we'd work well together, I'd love to have a conversation.
+        </p>
+        <a href="mailto:schaitanya802@gmail.com" class="btn btn-primary" style="font-size: 1rem; padding: 1rem 2.5rem;">
+            schaitanya802@gmail.com
+        </a>
+    </section>
+
+    <section class="closing">
+        <p>
+            This portfolio isn't a showcase of successful startups.<br><br>
+            It's a collection of problems I cared enough to think deeply about.<br><br>
+            Some became MVPs. Some remained concepts.<br><br>
+            All of them shaped how I think.<br><br>
+            I'm still learning. Still building. Still looking for the people I can build with.
+        </p>
+    </section>
+
+    <footer>
+        Still learning. Still building.
+    </footer>
+
+    <script>
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        function toggleCard(card) {
+            document.querySelectorAll('.project-card').forEach(c => {
+                if (c !== card) c.classList.remove('active');
+            });
+            card.classList.toggle('active');
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        window.addEventListener('scroll', () => {
+            const heroBg = document.querySelector('.hero-bg');
+            if (heroBg) heroBg.style.transform = `translateY(${window.pageYOffset * 0.3}px)`;
+        });
+    </script>
+</body>
+</html>
